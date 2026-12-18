@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pakistan Fiscal Allocation Optimizer</title>
+<meta name="claude:search" content="Interactive fiscal allocation simulator for Pakistan. Users cut energy subsidies and reallocate PKR billions to BISP, infrastructure, education and health, then see estimated poverty, inflation, deficit and output effects. Similar to a budget scenario planner or policy trade-off dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f0;--card:#fff;--ink:#1b2a22;--mut:#5d6b63;--line:#dcdad0;--acc:#0b6b3a;--bad:#b3261e;--good:#0b6b3a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1b261f;--ink:#e8efe9;--mut:#9fb0a5;--line:#2d3b32;--acc:#4cc27f;--bad:#ff8a80;--good:#4cc27f}}
+:root[data-theme="dark"]{--bg:#121a15;--card:#1b261f;--ink:#e8efe9;--mut:#9fb0a5;--line:#2d3b32;--acc:#4cc27f;--bad:#ff8a80;--good:#4cc27f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 16px}
+.g{display:grid;gap:14px;grid-template-columns:1fr 1fr}@media(max-width:760px){.g{grid-template-columns:1fr}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 12px}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+.r{margin-bottom:12px}.r label{display:flex;justify-content:space-between;font-size:14px}.r b{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{border:1px solid var(--line);border-radius:10px;padding:10px}.k small{color:var(--mut);display:block}.k div{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar span:first-child{width:110px;color:var(--mut)}
+.bar i{display:block;height:10px;background:var(--acc);border-radius:5px;min-width:2px}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums}
+.f{font-size:14px;margin:6px 0;padding-left:10px;border-left:3px solid var(--line)}.f.w1{border-color:#d9a400}.f.e{border-color:var(--bad)}.f.o{border-color:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+.fn{color:var(--mut);font-size:12px;margin-top:14px}
+</style></head><body><div class="w">
+<h1>Fiscal Allocation Optimizer</h1>
+<p class="s">Agentic AI scenario simulator for Pakistan: cut inefficient energy subsidies, reallocate to high-return spending, and see the trade-offs.</p>
+<div class="pre" id="pre"></div>
+<div class="g">
+<div class="c"><h2>Levers (PKR billion)</h2><div id="sl"></div></div>
+<div class="c"><h2>Estimated impact</h2><div class="m" id="m"></div>
+<h2 style="margin-top:16px">Allocation vs. multiplier</h2><div id="b"></div></div>
+<div class="c"><h2>Agent assessment</h2><div id="fl"></div></div>
+<div class="c"><h2>Returns per PKR (reference)</h2>
+<table><tr><th>Sector</th><th>Multiplier</th><th>Poverty impact</th></tr>
+<tr><td>Infrastructure</td><td>1.4–1.6</td><td>Medium</td></tr>
+<tr><td>Education</td><td>1.2–1.5</td><td>High (long-term)</td></tr>
+<tr><td>Health</td><td>1.3</td><td>High</td></tr>
+<tr><td>Energy subsidies</td><td>0.4–0.6</td><td>Low</td></tr>
+<tr><td>BISP transfers</td><td>1.1</td><td>Very high</td></tr></table>
+<div class="f" style="margin-top:12px">Baseline: deficit ceiling 6–7% of GDP, debt 75–80% of GDP, debt service 50–55% of federal spending, PSDP about 3% of GDP.</div></div>
+</div>
+<p class="fn">Illustrative model calibrated to the figures in the source paper (e.g. PKR 300bn subsidy cut with 200bn BISP and 100bn flood PSDP gives roughly 2–3 pp poverty reduction and 1–1.5 pp lower inflation). GDP assumed at about PKR 110 trillion. Not official forecasts.</p>
+</div>
+<script>
+const L=[["cut","Energy subsidy cut",600,0.5,0,0],["bisp","BISP cash transfers",400,1.1,1.2],["flood","Flood-resilient PSDP",400,1.5,0.4],["infra","Other infrastructure",400,1.5,0.4],["edu","Education",300,1.35,0.25],["health","Health",300,1.3,0.3]];
+const P={"Status quo":[0,0,0,0,0,0],"Paper scenario":[300,200,100,0,0,0],"0.5% of GDP shift":[550,250,150,0,75,75],"Unfunded spending":[0,200,100,100,0,0]};
+const v={};let sl=document.getElementById("sl");
+L.forEach(l=>{v[l[0]]=0;const d=document.createElement("div");d.className="r";d.innerHTML=`<label>${l[1]}<b id="v_${l[0]}">0</b></label><input type="range" min="0" max="${l[2]}" step="10" value="0" id="s_${l[0]}">`;sl.appendChild(d);d.querySelector("input").oninput=e=>{v[l[0]]=+e.target.value;calc()}});
+const pre=document.getElementById("pre");
+Object.keys(P).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{L.forEach((l,i)=>{v[l[0]]=P[n][i];document.getElementById("s_"+l[0]).value=P[n][i]});calc()};pre.appendChild(b)});
+const f=(x,d=1)=>(x>0?"+":"")+x.toFixed(d);
+function calc(){
+ let spend=0,pov=0,out=0;
+ L.slice(1).forEach(l=>{const a=v[l[0]];spend+=a;out+=a*l[3];pov+=a/100*l[4]});
+ pov-=v.cut/100*0.1;out-=v.cut*0.5;
+ const def=spend-v.cut,defp=def/1100;
+ const inf=-0.4*v.cut/100+0.5*def/100;
+ L.forEach(l=>document.getElementById("v_"+l[0]).textContent=v[l[0]]);
+ const k=(t,val,cls)=>`<div class="k"><small>${t}</small><div class="${cls}">${val}</div></div>`;
+ document.getElementById("m").innerHTML=
+  k("Poverty (pp)",f(-pov),pov>0.01?"good":pov<-0.01?"bad":"")+
+  k("Inflation (pp)",f(inf),inf<-0.01?"good":inf>0.01?"bad":"")+
+  k("Net deficit change",f(def,0)+" bn ("+f(defp,2)+"% GDP)",def>0?"bad":def<0?"good":"")+
+  k("Net output effect",f(out,0)+" bn",out>0?"good":out<0?"bad":"");
+ document.getElementById("b").innerHTML=L.slice(1).map(l=>`<div class="bar"><span>${l[1].split(" ")[0]}</span><i style="width:${v[l[0]]/400*60}%"></i><em>${v[l[0]]} bn × ${l[3]}</em></div>`).join("")+`<div class="bar"><span>Subsidy cut</span><i style="width:${v.cut/400*60}%;background:var(--bad)"></i><em>${v.cut} bn × 0.5</em></div>`;
+ const F=[];
+ if(!v.cut&&!spend)F.push(["w1","Status quo: universal energy subsidies keep pressure on the deficit and inflation with little poverty benefit."]);
+ if(def>50)F.push(["e",`Deficit rises by PKR ${def}bn, pushing against the 6–7% of GDP ceiling and risking deficit monetization.`]);
+ if(def<=50&&def>=-50&&spend>0)F.push(["o","Approximately deficit-neutral: reallocation rather than new borrowing."]);
+ if(def<-50)F.push(["w1",`PKR ${-def}bn of subsidy savings is unallocated. Consider directing it to BISP or health.`]);
+ if(v.cut>=300&&v.bisp>=200)F.push(["o","Pro-poor targeting: transfers outperform price subsidies, which leak to higher-income households."]);
+ if(v.cut>400)F.push(["w1","Large subsidy cuts raise near-term energy costs. Phase in and pair with transfers to protect vulnerable households."]);
+ if(v.flood+v.infra>0&&v.flood<v.infra)F.push(["w1","Prioritize flood-resilient projects in Sindh, South Punjab and Balochistan over generic infrastructure."]);
+ if(v.edu+v.health>0)F.push(["o","Education and health raise long-term productivity. Effects build slowly beyond this model's near-term view."]);
+ F.push(["","Bias check: ensure Balochistan and rural Sindh receive allocations proportional to poverty, and protect gender-sensitive education and health spending."]);
+ document.getElementById("fl").innerHTML=F.map(x=>`<div class="f ${x[0]}">${x[1]}</div>`).join("");
+}
+calc();
+</script></body></html>
