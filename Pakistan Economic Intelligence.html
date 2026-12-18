@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pakistan Economic Intelligence</title>
+<meta name="claude:search" content="A dashboard for reading Pakistan's economy: a pulse table of inflation, policy rate, rupee, reserves, growth and remittances, trend charts, and a stress-test simulator for oil, rupee and food shocks. Similar to a macro monitor or central bank data board. Sample data is illustrative.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f1;--panel:#fff;--ink:#16211c;--mute:#5d6b63;--line:#d9dfd5;--pine:#0f4d3a;--wheat:#b97d10;--clay:#b4412e;--ok:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--panel:#151e19;--ink:#e8eee9;--mute:#9aa9a0;--line:#26332c;--pine:#5fc79c;--wheat:#e0a73a;--clay:#e5806c;--ok:#5fc79c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1511;--panel:#151e19;--ink:#e8eee9;--mute:#9aa9a0;--line:#26332c;--pine:#5fc79c;--wheat:#e0a73a;--clay:#e5806c;--ok:#5fc79c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font:600 clamp(28px,5vw,42px)/1.1 Georgia,"Iowan Old Style",serif;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--mute);max-width:60ch;margin:0 0 22px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--wheat);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--wheat);outline-offset:2px}
+.hide{display:none}
+.ledger{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow-x:auto}
+.row{display:grid;grid-template-columns:minmax(150px,1.6fr) 1fr 120px 1.1fr;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);min-width:560px}
+.row:last-child{border:0}
+.row .n{font-weight:600}.row .d{color:var(--mute);font-size:13px}
+.big{font:600 24px Georgia,serif}
+.up{color:var(--clay)}.down{color:var(--ok)}
+.tag{font-size:13px;padding:2px 8px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+.note{color:var(--mute);font-size:13px;margin-top:14px;max-width:70ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px}
+select{font:inherit;padding:8px 10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;margin-bottom:12px}
+svg text{fill:var(--mute);font-size:11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--pine)}
+.out{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.out:last-of-type{border:0}
+.verdict{margin-top:14px;padding:12px 14px;border-left:4px solid var(--wheat);background:var(--bg);border-radius:0 4px 4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Pakistan economic intelligence</h1>
+<p class="sub">Read where inflation, the rupee, reserves and growth stand, see the trend, then test how an oil, currency or food shock would move them.</p>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="pulse">Pulse</button>
+<button role="tab" aria-selected="false" data-t="trends">Trends</button>
+<button role="tab" aria-selected="false" data-t="stress">Stress test</button>
+</nav>
+
+<section id="pulse"><div class="ledger" id="ledger"></div>
+<p class="note">Sample figures for demonstration, rounded and not official. Before relying on them, replace the DATA block in this page with current numbers from the State Bank of Pakistan, Pakistan Bureau of Statistics and Ministry of Finance.</p></section>
+
+<section id="trends" class="hide"><select id="sel" aria-label="Indicator"></select><div class="panel"><svg id="chart" viewBox="0 0 640 300" width="100%" role="img" aria-label="Trend chart"></svg></div><p class="note" id="cnote"></p></section>
+
+<section id="stress" class="hide"><div class="grid">
+<div class="panel">
+<div class="ctl"><label for="oil">Oil price <span id="oilv"></span></label><input id="oil" type="range" min="-30" max="50" value="0"></div>
+<div class="ctl"><label for="fx">Rupee depreciation vs USD <span id="fxv"></span></label><input id="fx" type="range" min="-5" max="30" value="0"></div>
+<div class="ctl"><label for="food">Food prices <span id="foodv"></span></label><input id="food" type="range" min="-10" max="30" value="0"></div>
+<div class="ctl"><label for="pr">Policy rate change <span id="prv"></span></label><input id="pr" type="range" min="-4" max="6" step="0.5" value="0"></div>
+</div>
+<div class="panel"><div id="outs"></div><div class="verdict" id="verdict"></div></div>
+</div>
+<p class="note">A rule-of-thumb model for orientation, not a forecast. Each 10% in oil adds about 0.6 points to inflation and $1.2B to the yearly import bill. Each 10% of depreciation adds about 1.5 points, and each 10% in food prices adds about 2.5 points. Each point of rate cut adds about 0.2 points over time.</p></section>
+</main>
+<script>
+// DATA: replace with current official figures. Illustrative values.
+var P=['Jun 23','Dec 23','Jun 24','Dec 24','Jun 25','Dec 25','Jun 26'];
+var DATA=[
+{k:'cpi',n:'Inflation (CPI, year on year)',u:'%',d:'Consumer prices',v:[38,29.7,12.6,4.1,3.2,5.6,6.5],bad:'up'},
+{k:'pol',n:'Policy rate',u:'%',d:'State Bank of Pakistan',v:[22,22,20.5,13,11,10.5,10.5],bad:null},
+{k:'fx',n:'Rupee per US dollar',u:'',d:'Interbank rate',v:[286,282,278,278,283,280,281],bad:'up'},
+{k:'res',n:'SBP reserves',u:'$B',d:'Central bank holdings',v:[4.5,8.2,9.4,11.7,14.5,16,17],bad:'down'},
+{k:'gdp',n:'GDP growth',u:'%',d:'Real, annual pace',v:[-0.2,2.5,2.4,2.7,2.7,3.3,3.5],bad:'down'},
+{k:'rem',n:'Remittances',u:'$B',d:'Trailing 12 months',v:[27,27,30,34,38,40,41],bad:'down'}
+];
+var $=function(s){return document.querySelector(s)};
+function spark(v,w,h){var mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),r=mx-mn||1;
+return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" aria-hidden="true"><polyline fill="none" stroke="var(--pine)" stroke-width="2" points="'+v.map(function(y,i){return (i*(w-6)/(v.length-1)+3).toFixed(1)+','+(h-4-(y-mn)/r*(h-8)).toFixed(1)}).join(' ')+'"/></svg>'}
+function fmt(x,u){return (u==='$B'?'$':'')+(Math.abs(x)<100?x.toFixed(1):Math.round(x))+(u==='%'?'%':u==='$B'?'B':'')}
+$('#ledger').innerHTML=DATA.map(function(o){var a=o.v[o.v.length-1],b=o.v[o.v.length-2],c=a-b,
+cls=o.bad?((c>0)===(o.bad==='up')?'up':'down'):'',st='';
+if(o.k==='cpi')st=a>7?'Above target band':a>=5?'Inside 5–7% band':'Below target band';
+else if(o.k==='res')st=(a/5).toFixed(1)+' months of imports';
+else if(o.k==='pol'){var rr=a-DATA[0].v[6];st='Real rate '+(rr>=0?'+':'')+rr.toFixed(1)+' pts'}
+else st=c>0?'Rising':c<0?'Falling':'Flat';
+return '<div class="row"><div><div class="n">'+o.n+'</div><div class="d">'+o.d+'</div></div><div><span class="big">'+fmt(a,o.u)+'</span> <span class="'+cls+'">'+(c>=0?'+':'')+c.toFixed(1)+'</span></div><div>'+spark(o.v,110,34)+'</div><div><span class="tag">'+st+'</span></div></div>'}).join('');
+$('#sel').innerHTML=DATA.map(function(o){return '<option value="'+o.k+'">'+o.n+'</option>'}).join('');
+function draw(){var o=DATA.filter(function(x){return x.k===$('#sel').value})[0],v=o.v,W=640,H=300,L=44,B=30,T=16,R=14;
+var mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),pad=(mx-mn)*.12||1;mn-=pad;mx+=pad;
+var X=function(i){return L+i*(W-L-R)/(v.length-1)},Y=function(y){return H-B-(y-mn)/(mx-mn)*(H-B-T)};
+var s='';for(var g=0;g<=4;g++){var gv=mn+(mx-mn)*g/4;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(gv)+'" y2="'+Y(gv)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(gv)+4)+'" text-anchor="end">'+gv.toFixed(Math.abs(gv)<20?1:0)+'</text>'}
+s+=P.map(function(p,i){return '<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+p+'</text>'}).join('');
+s+='<polyline fill="none" stroke="var(--pine)" stroke-width="2.5" points="'+v.map(function(y,i){return X(i)+','+Y(y)}).join(' ')+'"/>';
+s+=v.map(function(y,i){return '<circle cx="'+X(i)+'" cy="'+Y(y)+'" r="4" fill="var(--wheat)"><title>'+P[i]+': '+fmt(y,o.u)+'</title></circle>'}).join('');
+$('#chart').innerHTML=s;
+$('#cnote').textContent=o.n+': '+fmt(v[0],o.u)+' in '+P[0]+' to '+fmt(v[v.length-1],o.u)+' in '+P[P.length-1]+'. Hover a point for its value.'}
+$('#sel').onchange=draw;draw();
+function sim(){var oil=+$('#oil').value,fx=+$('#fx').value,fd=+$('#food').value,pr=+$('#pr').value;
+$('#oilv').textContent=(oil>0?'+':'')+oil+'%';$('#fxv').textContent=(fx>0?'+':'')+fx+'%';$('#foodv').textContent=(fd>0?'+':'')+fd+'%';$('#prv').textContent=(pr>0?'+':'')+pr+' pts';
+var c0=DATA[0].v[6],p0=DATA[1].v[6],r0=DATA[3].v[6];
+var cpi=c0+.06*oil+.15*fx+.25*fd-.2*pr,imp=.12*oil-0.02*fx,res=r0-imp*.6,pol=p0+pr,real=pol-cpi;
+var rows=[['Projected inflation',cpi.toFixed(1)+'%',cpi>c0+.05?'up':cpi<c0-.05?'down':''],['Extra yearly import bill',(imp>=0?'+$':'-$')+Math.abs(imp).toFixed(1)+'B',imp>0?'up':imp<0?'down':''],['Reserves after one year','$'+res.toFixed(1)+'B',res<r0?'up':''],['Import cover',(res/5).toFixed(1)+' months',res/5<3?'up':''],['Real policy rate',(real>=0?'+':'')+real.toFixed(1)+' pts',real<0?'up':'down']];
+$('#outs').innerHTML=rows.map(function(r){return '<div class="out"><span>'+r[0]+'</span><span class="big '+r[2]+'">'+r[1]+'</span></div>'}).join('');
+var m=[];if(cpi>9)m.push('Inflation would break well above the 5–7% band, which pushes toward keeping rates high.');
+if(res/5<3)m.push('Import cover would fall under 3 months, a pressure point for the external account.');
+if(real<0)m.push('A negative real rate weakens the case for holding the rupee.');
+$('#verdict').textContent=m.length?m.join(' '):'The economy stays inside the comfortable range under these settings.'}
+['oil','fx','food','pr'].forEach(function(i){$('#'+i).oninput=sim});sim();
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected',x===b)});['pulse','trends','stress'].forEach(function(t){$('#'+t).classList.toggle('hide',t!==b.dataset.t)})}});
+</script>
+</body>
+</html>
